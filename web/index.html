@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Warden: permission-aware, multi-tenant RAG. Authorization compiled into retrieval, visibility-scoped caching, tamper-evident audit.">
+  <title>Warden · permission-aware RAG</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Warden home">
+        <img src="/static/favicon.svg" alt="" width="30" height="30">
+        <span class="brand-text">
+          <span class="brand-name">Warden</span>
+          <span class="brand-tag">permission-aware, multi-tenant RAG</span>
+        </span>
+      </a>
+      <div class="session">
+        <div class="session-demo" id="session-demo">
+          <label class="session-label" for="user-select">Signed in as</label>
+          <select id="user-select" class="select">
+            <option value="">Choose a demo user…</option>
+          </select>
+        </div>
+        <form class="session-token" id="token-form" hidden>
+          <label class="session-label" for="token-input">Bearer token</label>
+          <input id="token-input" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a token">
+          <button class="btn" type="submit">Use token</button>
+        </form>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme" title="Toggle light / dark theme">
+        <span aria-hidden="true">◐</span>
+      </button>
+    </div>
+    <div class="who-wrap">
+      <div id="who" class="who" aria-live="polite">
+        <span class="muted">Not signed in. Pick a demo user: each one sees only what their tenant, groups, roles and clearance allow.</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-wrap" aria-label="Sections">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" type="button" id="tab-ask" aria-controls="panel-ask" aria-selected="true">Ask</button>
+      <button class="tab" role="tab" type="button" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Compare users</button>
+      <button class="tab" role="tab" type="button" id="tab-docs" aria-controls="panel-docs" aria-selected="false" tabindex="-1">My documents</button>
+      <button class="tab" role="tab" type="button" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" hidden>Admin</button>
+    </div>
+  </nav>
+
+  <main id="main" class="page">
+    <!-- ============================================================ Ask -->
+    <section id="panel-ask" class="panel" role="tabpanel" aria-labelledby="tab-ask">
+      <div class="layout">
+        <div class="col-main">
+          <div class="card">
+            <form id="ask-form" autocomplete="off">
+              <label for="ask-q" class="card-title">Ask the documents you are allowed to read</label>
+              <textarea id="ask-q" class="textarea" rows="3" maxlength="500" required
+                placeholder="e.g. How many days of paid time off do employees get per year?"></textarea>
+              <div class="form-row">
+                <span id="ask-counter" class="counter num" aria-live="off">0 / 500</span>
+                <span class="hint">Ctrl / ⌘ + Enter to ask</span>
+                <span class="spacer"></span>
+                <button type="submit" id="ask-btn" class="btn primary">Ask</button>
+              </div>
+            </form>
+            <div class="chip-groups" id="ask-chips"></div>
+          </div>
+
+          <div class="card answer-card" id="answer-card" aria-live="polite">
+            <h2 class="card-title">How this demo works</h2>
+            <ol class="steps">
+              <li><strong>Pick a user</strong> in the header. Users are grouped by tenant; each has roles, groups and a clearance level.</li>
+              <li><strong>Ask a question.</strong> Retrieval is filtered by that user's permissions inside the vector search, then every hit is re-checked against the authoritative registry.</li>
+              <li><strong>Compare users</strong> to ask the same question as two people side by side: same tenant with different clearance, or two tenants whose handbooks disagree.</li>
+            </ol>
+            <p class="muted small">Refusals are deliberately identical whether the answer does not exist or sits in a document you cannot read, so they can't be used to probe for hidden documents.</p>
+          </div>
+        </div>
+
+        <aside class="col-side card trace-card" aria-labelledby="trace-h">
+          <h2 id="trace-h" class="card-title">Access trace</h2>
+          <div id="trace-body">
+            <p class="muted small">After you ask, this panel shows who asked (your own roles, groups and clearance), the policy version, which of <em>your</em> readable documents were placed in the prompt and why you can read each one, plus the model, tokens and latency.</p>
+            <p class="muted small">It never shows anything about documents you can't read, not even a count.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ Compare -->
+    <section id="panel-compare" class="panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <div class="card">
+        <h2 class="card-title">Same question, two users</h2>
+        <p class="muted small lead">Each column is a separate sign-in with its own token. Answers differ only because the two users are allowed to read different documents.</p>
+        <form id="cmp-form" class="cmp-form" autocomplete="off">
+          <div class="field">
+            <label for="cmp-a">User A</label>
+            <select id="cmp-a" class="select"></select>
+          </div>
+          <button type="button" id="cmp-swap" class="icon-btn swap" aria-label="Swap users A and B" title="Swap users">
+            <span aria-hidden="true">⇄</span>
+          </button>
+          <div class="field">
+            <label for="cmp-b">User B</label>
+            <select id="cmp-b" class="select"></select>
+          </div>
+          <div class="field grow">
+            <label for="cmp-q">Question</label>
+            <input id="cmp-q" class="input" type="text" maxlength="500" required
+              placeholder="e.g. How many days of paid time off do employees get per year?">
+          </div>
+          <button type="submit" id="cmp-btn" class="btn primary">Compare</button>
+        </form>
+        <div class="chip-groups" id="cmp-chips"></div>
+      </div>
+      <div id="cmp-summary" class="cmp-summary" aria-live="polite" hidden></div>
+      <div class="cmp-grid">
+        <div class="card cmp-col" id="cmp-col-a" aria-live="polite">
+          <p class="muted small">User A's answer appears here.</p>
+        </div>
+        <div class="card cmp-col" id="cmp-col-b" aria-live="polite">
+          <p class="muted small">User B's answer appears here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ My documents -->
+    <section id="panel-docs" class="panel" role="tabpanel" aria-labelledby="tab-docs" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Documents you can read</h2>
+          <span id="docs-count" class="pill" hidden></span>
+          <span class="spacer"></span>
+          <label for="docs-filter" class="sr-only">Filter documents</label>
+          <input id="docs-filter" class="input input-sm" type="search" placeholder="Filter by title or folder">
+        </div>
+        <p class="muted small lead">Evaluated from the authoritative registry with the same policy that filters retrieval. Documents you can't read are simply absent.</p>
+        <div id="docs-body" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ Admin -->
+    <section id="panel-admin" class="panel" role="tabpanel" aria-labelledby="tab-admin" hidden>
+      <div class="card" id="admin-docs-card" hidden>
+        <div class="card-head">
+          <h2 class="card-title">Tenant documents &amp; access rules</h2>
+          <span class="spacer"></span>
+          <button type="button" id="admin-docs-refresh" class="btn">Refresh</button>
+        </div>
+        <p class="muted small lead">The admin role manages ACLs but grants no read access. Every change is versioned (optimistic concurrency: a stale version is a 409), synced to the index through a transactional outbox, and audited. Granting yourself access is blocked.</p>
+        <div id="admin-docs-body" class="table-wrap"></div>
+      </div>
+
+      <div class="card" id="audit-card" hidden>
+        <div class="card-head wrap">
+          <h2 class="card-title">Audit log</h2>
+          <span class="pill" title="Each event's HMAC covers the previous event's hash">hash-chained</span>
+          <span class="spacer"></span>
+          <label for="audit-type" class="sr-only">Event type</label>
+          <select id="audit-type" class="select select-sm">
+            <option value="">All events</option>
+          </select>
+          <button type="button" id="audit-refresh" class="btn">Refresh</button>
+          <button type="button" id="audit-verify" class="btn primary">Verify chain</button>
+        </div>
+        <div id="audit-verify-result" aria-live="polite"></div>
+        <div id="audit-body" class="table-wrap"></div>
+        <div class="form-row center">
+          <button type="button" id="audit-more" class="btn" hidden>Load more</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="acl-dialog" class="dialog" aria-labelledby="acl-title">
+    <form id="acl-form" class="dialog-form">
+      <h2 id="acl-title" class="dialog-title">Edit access rules</h2>
+      <p id="acl-doc" class="muted small"></p>
+      <div class="field">
+        <label for="acl-class">Classification</label>
+        <select id="acl-class" class="select">
+          <option value="0">0 · public</option>
+          <option value="1">1 · internal</option>
+          <option value="2">2 · confidential</option>
+          <option value="3">3 · restricted</option>
+        </select>
+        <p class="help">Mandatory: readers need clearance ≥ classification, even when listed below.</p>
+      </div>
+      <div class="field">
+        <label for="acl-groups">Allow groups</label>
+        <input id="acl-groups" class="input" type="text" spellcheck="false" placeholder="e.g. hr, finance">
+        <p class="help">Comma-separated. <code>*</code> means every member of the tenant.</p>
+      </div>
+      <div class="field">
+        <label for="acl-roles">Allow roles</label>
+        <input id="acl-roles" class="input" type="text" spellcheck="false" placeholder="e.g. manager">
+      </div>
+      <div class="field">
+        <label for="acl-users">Allow users</label>
+        <input id="acl-users" class="input" type="text" spellcheck="false" placeholder="user ids in this tenant">
+      </div>
+      <div class="field">
+        <label for="acl-deny">Deny users</label>
+        <input id="acl-deny" class="input" type="text" spellcheck="false" placeholder="explicit deny always wins">
+      </div>
+      <div class="field">
+        <label for="acl-version">Expected version</label>
+        <input id="acl-version" class="input input-num" type="number" min="0" step="1" required>
+        <p class="help">Must equal the current version. Change it to see optimistic concurrency reject a stale edit (409).</p>
+      </div>
+      <div id="acl-error" class="alert error" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" id="acl-cancel" class="btn">Cancel</button>
+        <button type="submit" id="acl-save" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="foot">
+    <span>Answers come only from documents the signed-in user may read.</span>
+    <span>Tokens are held in this tab's memory only.</span>
+    <span>Every query lands in a tamper-evident audit chain.</span>
+  </footer>
+</body>
+</html>

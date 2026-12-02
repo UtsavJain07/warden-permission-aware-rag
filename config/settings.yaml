@@ -1,0 +1,101 @@
+# Base settings. Overlaid by profiles/<profile>.yaml, then limits.yaml, then env (WD_*).
+providers:
+  groq:
+    name: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    sends_ratelimit_headers: true
+  gemini:
+    name: gemini
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key_env: GEMINI_API_KEY
+    sends_ratelimit_headers: false
+
+models:
+  gpt-oss-20b:
+    alias: gpt-oss-20b
+    id: openai/gpt-oss-20b
+    provider: groq
+    supports_reasoning_effort: true
+    effort_map: {low: low, medium: medium, high: high}
+    json_mode: json_schema
+    prompt_overhead_tokens: 71
+    per_message_overhead_tokens: 3
+  gpt-oss-120b:
+    alias: gpt-oss-120b
+    id: openai/gpt-oss-120b
+    provider: groq
+    supports_reasoning_effort: true
+    effort_map: {low: low, medium: medium, high: high}
+    json_mode: json_schema
+    prompt_overhead_tokens: 71
+    per_message_overhead_tokens: 3
+  qwen3.8-27b:
+    alias: qwen3.8-27b
+    id: qwen/qwen3.8-27b
+    provider: groq
+    strip_thinking: true
+    json_mode: json_object
+    prompt_overhead_tokens: 13
+    token_estimate_ratio: 1.09
+  gemini-3.5-flash-lite:
+    alias: gemini-3.5-flash-lite
+    id: gemini-3.5-flash-lite
+    provider: gemini
+    json_mode: json_schema
+    timeout_s: 45
+    prompt_overhead_tokens: 3
+    token_estimate_ratio: 1.09
+
+failover:
+  chains:
+    gpt-oss-20b: [qwen3.8-27b, gemini-3.5-flash-lite]
+    gpt-oss-120b: [qwen3.8-27b, gemini-3.5-flash-lite]
+    qwen3.8-27b: [gemini-3.5-flash-lite]
+    gemini-3.5-flash-lite: [gpt-oss-20b]
+
+generation:
+  answer_model: gpt-oss-20b
+  reasoning_effort: low
+  max_tokens: 900
+  prompt_version: g1
+
+corpus:
+  spec_path: data/corpus/spec.yaml
+  docs_dir: data/corpus/docs
+  render_mode: template
+  prose_model: gemini-3.5-flash-lite
+  prose_fallback_model: gpt-oss-20b
+  prose_max_calls: 70
+  generator_version: gen1
+
+chunking:
+  tokenizer: o200k_base
+  target_tokens: 280
+  max_tokens: 360
+  overlap_ratio: 0.15
+
+retrieval:
+  embed_model: BAAI/bge-small-en-v1.5
+  dim: 384
+  query_prefix: "Represent this sentence for searching relevant passages: "
+  pooled_collection: warden_pooled
+  silo_collection_prefix: warden_silo
+  top_k: 5
+  overfetch: 10
+  hnsw_m: 16
+  hnsw_ef_construct: 128
+  search_ef: 128
+  context_token_budget: 1800
+
+auth:
+  policy_version: p1
+  demo_login_enabled: false
+  jwt: {issuer: warden, audience: warden-api, ttl_s: 900, algorithm: HS256, leeway_s: 5}
+
+registry: {path: data/registry.sqlite, directory_path: data/directory.sqlite}
+audit: {path: data/audit.sqlite, checkpoint_path: data/audit_checkpoints.jsonl, store_query_text: false, max_candidates_logged: 20}
+cache: {enabled: true, ttl_s: 86400, namespace: live, min_answer_chars: 20}
+api: {host: 127.0.0.1, port: 8100, max_query_chars: 500, web_dir: web}
+observability: {log_json: true, metrics_enabled: true}
+seceval: {results_dir: results, live_max_calls: 60}

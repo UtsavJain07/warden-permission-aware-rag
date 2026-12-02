@@ -1,0 +1,3 @@
+# Local stack: docker compose (qdrant :6343, redis :6389) + real LLM APIs. Demo login ON (loopback only).
+profile: local
+auth: {demo_login_enabled: true}

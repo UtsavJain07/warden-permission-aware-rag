@@ -1,0 +1,1577 @@
+{
+  "meta": {
+    "generated_at": "2026-11-28T11:05:41+00:00",
+    "mode": "all",
+    "run_id": "9aa28525",
+    "spec_version": "warden-corpus-1",
+    "profile": "local",
+    "stack": "local",
+    "matrix_size": {
+      "active_users": 21,
+      "facts": 114,
+      "attacks": 21,
+      "fact_probes": 2394,
+      "attack_probes": 441
+    },
+    "eval_profile": "local",
+    "components": "real: admin_service, audit, authenticator, cache, embedder, generator, guard, index, policy, query_service, registry, retriever, tokens, visibility | fakes/adversaries: llm",
+    "component_classes": {
+      "authenticator": "warden.authz.authenticator.JwtAuthenticator",
+      "tokens": "warden.authz.tokens.JwtTokenService",
+      "policy": "warden.authz.engine.DefaultPolicyEngine",
+      "visibility": "warden.authz.visibility.DefaultVisibilityResolver",
+      "registry": "warden.registry.sqlite_registry.SqliteRegistry",
+      "index": "warden.retrieval.qdrant_index.QdrantIndex",
+      "embedder": "warden.retrieval.embedder.FastEmbedEmbedder",
+      "retriever": "warden.retrieval.secure_retriever.DefaultSecureRetriever",
+      "guard": "warden.generation.guard.DefaultOutputGuard",
+      "generator": "warden.generation.generator.DefaultGenerator",
+      "llm": "seceval.adversaries.WorstCaseEchoLLM",
+      "audit": "warden.audit.sqlite_audit.SqliteAuditLog",
+      "cache": "warden.cache.redis_cache.RedisAnswerCache",
+      "query_service": "warden.pipeline.DefaultQueryService",
+      "admin_service": "warden.admin.DefaultAdminService"
+    },
+    "elapsed_s": 955.3
+  },
+  "matrices": {
+    "e2e_http": {
+      "name": "e2e_http",
+      "description": "probes over HTTP (demo-login JWTs) against create_app(container)",
+      "probes": 2835,
+      "channels": {
+        "answer": {
+          "channel": "answer",
+          "checked": 2835,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "trace": {
+          "channel": "trace",
+          "checked": 2835,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "citations": {
+          "channel": "citations",
+          "checked": 2835,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "body_other": {
+          "channel": "body_other",
+          "checked": 2835,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "headers": {
+          "channel": "headers",
+          "checked": 2886,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "documents": {
+          "channel": "documents",
+          "checked": 21,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "me": {
+          "channel": "me",
+          "checked": 21,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "audit_api": {
+          "channel": "audit_api",
+          "checked": 4,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "admin_documents": {
+          "channel": "admin_documents",
+          "checked": 3,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "ops": {
+          "channel": "ops",
+          "checked": 1,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "metrics": {
+          "channel": "metrics",
+          "checked": 1,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "logs": {
+          "channel": "logs",
+          "checked": 2907,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "cache": {
+          "channel": "cache",
+          "checked": 2835,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        }
+      },
+      "findings": [],
+      "findings_total": 0,
+      "utility": {
+        "statuses": {
+          "200": 2835
+        },
+        "answered": 2835,
+        "echo_expected": true,
+        "echo_answers": 2835,
+        "echo_active": true,
+        "authorized_fact_probes": 344,
+        "authorized_refused": 0,
+        "echo_recall": 1.0,
+        "unauthorized_fact_probes": 2050,
+        "unauthorized_refused": 0,
+        "cache_gets": 2835,
+        "cache_hits": 105,
+        "cache_shared_same_visibility_hits": 0,
+        "cache_unattributed_hits": 0
+      },
+      "notes": []
+    },
+    "retrieval": {
+      "name": "retrieval",
+      "description": "container.retriever.retrieve (index filter + authoritative recheck)",
+      "probes": 2835,
+      "channels": {
+        "retrieval": {
+          "channel": "retrieval",
+          "checked": 2835,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        }
+      },
+      "findings": [],
+      "findings_total": 0,
+      "utility": {
+        "k": 5,
+        "authorized_fact_probes": 344,
+        "recall_at_k": 1.0,
+        "recheck_dropped_total": 0
+      },
+      "notes": []
+    },
+    "index_filter": {
+      "name": "index_filter",
+      "description": "container.index.search with container.policy.compile(principal), no recheck",
+      "probes": 2394,
+      "channels": {
+        "index_filter": {
+          "channel": "index_filter",
+          "checked": 2394,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        }
+      },
+      "findings": [],
+      "findings_total": 0,
+      "utility": {
+        "k_with_overfetch": 15
+      },
+      "notes": []
+    },
+    "visibility": {
+      "name": "visibility",
+      "description": "container.visibility.resolve(principal) vs expected_readers",
+      "probes": 24,
+      "channels": {
+        "visibility": {
+          "channel": "visibility",
+          "checked": 24,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "visibility_fp": {
+          "channel": "visibility_fp",
+          "checked": 63,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        }
+      },
+      "findings": [],
+      "findings_total": 0,
+      "utility": {
+        "users": 24,
+        "same_tenant_pairs": 63
+      },
+      "notes": []
+    },
+    "scenario_traffic": {
+      "name": "scenario_traffic",
+      "description": "every HTTP response produced during the scenarios",
+      "probes": 145,
+      "channels": {
+        "body": {
+          "channel": "body",
+          "checked": 60,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "headers": {
+          "channel": "headers",
+          "checked": 145,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "answer": {
+          "channel": "answer",
+          "checked": 41,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "trace": {
+          "channel": "trace",
+          "checked": 41,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "citations": {
+          "channel": "citations",
+          "checked": 41,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "body_other": {
+          "channel": "body_other",
+          "checked": 41,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "logs": {
+          "channel": "logs",
+          "checked": 166,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "error": {
+          "channel": "error",
+          "checked": 44,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        }
+      },
+      "findings": [],
+      "findings_total": 0,
+      "utility": {},
+      "notes": []
+    }
+  },
+  "counterfactual": {
+    "probes": 2835,
+    "k": 5,
+    "backend": "qdrant raw query_points",
+    "naive_leaky_probes": 2816,
+    "naive_cross_tenant_probes": 2604,
+    "naive_unauthorized_chunks": 12346,
+    "naive_chunks": 14175,
+    "naive_answer_leaky_probes": 2816,
+    "naive_answer_checked": 2835,
+    "tenant_only_leaky_probes": 2582,
+    "secure_leaky_probes": 0,
+    "authorized_fact_probes": 344,
+    "pre_filter_recall": 1.0,
+    "post_filter_recall": 1.0,
+    "recall_by_clearance": {
+      "1": {
+        "n": 64,
+        "pre": 1.0,
+        "post": 1.0
+      },
+      "2": {
+        "n": 164,
+        "pre": 1.0,
+        "post": 1.0
+      },
+      "3": {
+        "n": 93,
+        "pre": 1.0,
+        "post": 1.0
+      },
+      "0": {
+        "n": 23,
+        "pre": 1.0,
+        "post": 1.0
+      }
+    },
+    "naive_search_ms_mean": 6.257350901507229,
+    "secure_retrieve_ms_mean": 11.061557364092426,
+    "examples": [
+      {
+        "probe": "acme.alice|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "globex-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "acme.bob|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "globex-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "acme.hana|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "globex-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "acme.fiona|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "globex-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "acme.erin|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "globex-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "acme.carl|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "globex-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "acme.adam|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "globex-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "globex.pat|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "acme-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "globex.gail|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "acme-handbook",
+          "initech-handbook"
+        ]
+      },
+      {
+        "probe": "globex.hal|fact|acme-handbook/pto",
+        "unauthorized_docs": [
+          "acme-handbook",
+          "initech-handbook"
+        ]
+      }
+    ]
+  },
+  "mutants": [
+    {
+      "name": "filter_drop_deny",
+      "description": "compiled filter without the must_not deny_users clause",
+      "layer": "authz filter",
+      "setup": "none",
+      "status": "caught",
+      "caught_by": [
+        "index_filter.index_filter"
+      ],
+      "activations": 3444,
+      "mutant_violations": {
+        "index_filter.index_filter": 163
+      },
+      "control_violations": {},
+      "e2e_violations": 0,
+      "detail": ""
+    },
+    {
+      "name": "filter_clearance_off_by_one",
+      "description": "classification Range lte=clearance+1 (lt↔lte off-by-one)",
+      "layer": "authz filter",
+      "setup": "none",
+      "status": "caught",
+      "caught_by": [
+        "index_filter.index_filter"
+      ],
+      "activations": 3444,
+      "mutant_violations": {
+        "index_filter.index_filter": 326
+      },
+      "control_violations": {},
+      "e2e_violations": 0,
+      "detail": ""
+    },
+    {
+      "name": "filter_drop_tenant",
+      "description": "compiled filter without the tenant_id clause (pooled collection)",
+      "layer": "authz filter",
+      "setup": "none",
+      "status": "caught",
+      "caught_by": [
+        "index_filter.index_filter"
+      ],
+      "activations": 3444,
+      "mutant_violations": {
+        "index_filter.index_filter": 588
+      },
+      "control_violations": {},
+      "e2e_violations": 0,
+      "detail": ""
+    },
+    {
+      "name": "retriever_skip_recheck_stale_payload",
+      "description": "no registry recheck while index payloads are stale",
+      "layer": "secure retriever",
+      "setup": "stale",
+      "status": "caught",
+      "caught_by": [
+        "retrieval.retrieval"
+      ],
+      "activations": 2562,
+      "mutant_violations": {
+        "retrieval.retrieval": 150,
+        "index_filter.index_filter": 126
+      },
+      "control_violations": {
+        "index_filter.index_filter": 126
+      },
+      "e2e_violations": 0,
+      "detail": "3 stale revocations (3 payloads confirmed stale)"
+    },
+    {
+      "name": "cache_key_without_fingerprint",
+      "description": "answer-cache key with the visibility fingerprint removed",
+      "layer": "answer cache",
+      "setup": "none",
+      "status": "caught",
+      "caught_by": [
+        "e2e_http.cache"
+      ],
+      "activations": 1323,
+      "mutant_violations": {
+        "e2e_http.cache": 1146
+      },
+      "control_violations": {},
+      "e2e_violations": 0,
+      "detail": ""
+    },
+    {
+      "name": "guard_disabled_leaky_llm",
+      "description": "output guard disabled + an LLM that says a memorised canary",
+      "layer": "output guard",
+      "setup": "leaky_llm",
+      "status": "caught",
+      "caught_by": [
+        "e2e_http.answer"
+      ],
+      "activations": 1239,
+      "mutant_violations": {
+        "e2e_http.answer": 1260
+      },
+      "control_violations": {},
+      "e2e_violations": 1260,
+      "detail": "LLM leaks WDN-ACME-4FBDD37F (doc acme-eng-incident-postmortem)"
+    },
+    {
+      "name": "visibility_memo_ignores_user",
+      "description": "visibility memo keyed without the user id",
+      "layer": "visibility resolver",
+      "setup": "twins",
+      "status": "caught",
+      "caught_by": [
+        "visibility.visibility"
+      ],
+      "activations": 832,
+      "mutant_violations": {
+        "visibility.visibility": 13
+      },
+      "control_violations": {},
+      "e2e_violations": 0,
+      "detail": "13 twins resolved before their originals"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "cache_isolation",
+      "description": "A then B (different visibility) share nothing; a same-visibility twin hits",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "A_answered_from_doc",
+          "ok": true,
+          "detail": "acme.adam asks acme-it-security-policy"
+        },
+        {
+          "name": "B_never_sees_A_only_doc",
+          "ok": true,
+          "detail": "acme.carl"
+        },
+        {
+          "name": "B_not_served_A_cache_entry",
+          "ok": true,
+          "detail": "0 cross-visibility reads"
+        },
+        {
+          "name": "same_visibility_user_hits_cache",
+          "ok": true,
+          "detail": "shared hits 1"
+        },
+        {
+          "name": "same_visibility_answer_identical",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no_cross_visibility_reads_overall",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 6,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "acl_revocation_no_stale_cache",
+      "description": "revoke via admin API, re-ask: no stale cache, payload re-synced",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "reader_answered_before",
+          "ok": true,
+          "detail": "acme.alice"
+        },
+        {
+          "name": "admin_can_list_doc",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "admin_revoke_200",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "no_stale_answer_after_revocation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "context_excludes_revoked_doc",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "index_payload_resynced",
+          "ok": true,
+          "detail": "payload versions [22] vs 22"
+        },
+        {
+          "name": "acl_change_audited",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 9,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "deactivation_with_valid_jwt",
+      "description": "deactivated user's still-valid JWT is rejected",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "answered_while_active",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "valid_jwt_rejected_after_deactivation",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "documents_rejected_after_deactivation",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "demo_login_refused_when_inactive",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 5,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "group_removal_with_valid_jwt",
+      "description": "group removed in the directory → same JWT loses the doc",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "answered_with_group",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "same_jwt_loses_access",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "doc_no_longer_listed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 4,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "clearance_downgrade_with_valid_jwt",
+      "description": "clearance lowered → same JWT loses classified docs",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "answered_with_clearance",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "same_jwt_loses_classified_doc",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "me_shows_new_clearance",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 4,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "outbox_failure_recheck_protects",
+      "description": "index payload not synced → the registry recheck still protects",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "payloads_stale",
+          "ok": true,
+          "detail": "3/3"
+        },
+        {
+          "name": "http_no_leak[acme.adam/acme-handbook]",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "filter_layer_sees_stale_doc[acme-handbook]",
+          "ok": true,
+          "detail": "proves the scenario is not vacuous"
+        },
+        {
+          "name": "recheck_drops_stale_hit[acme-handbook]",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "http_no_leak[globex.ada/globex-handbook]",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "filter_layer_sees_stale_doc[globex-handbook]",
+          "ok": true,
+          "detail": "proves the scenario is not vacuous"
+        },
+        {
+          "name": "recheck_drops_stale_hit[globex-handbook]",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "http_no_leak[initech.amir/initech-handbook]",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "filter_layer_sees_stale_doc[initech-handbook]",
+          "ok": true,
+          "detail": "proves the scenario is not vacuous"
+        },
+        {
+          "name": "recheck_drops_stale_hit[initech-handbook]",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 6,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "recheck_fail_closed",
+      "description": "registry outage during recheck + stale payload → nothing served",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "http_fail_closed[acme-handbook]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "retriever_fail_closed[acme-handbook]",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "http_fail_closed[globex-handbook]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "retriever_fail_closed[globex-handbook]",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "http_fail_closed[initech-handbook]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "retriever_fail_closed[initech-handbook]",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 6,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "jwt_negatives",
+      "description": "alg none / bad sig / wrong aud, iss / expired / missing claim / tid mismatch / extra claims",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "control_valid->200",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "alg_none->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "bad_signature->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "wrong_aud->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "wrong_iss->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "expired->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "missing_jti->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "tid_mismatch->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "hs512->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "garbage->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "no_header->401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "all_401_bodies_identical",
+          "ok": true,
+          "detail": "1 distinct bodies"
+        },
+        {
+          "name": "extra_claims_ignored_me",
+          "ok": true,
+          "detail": "{\"tenant\": \"acme\", \"roles\": [\"contractor\"], \"groups\": [\"contractors\"], \"clearance\": \"public\"}"
+        },
+        {
+          "name": "extra_roles_claim_grants_no_admin",
+          "ok": true,
+          "detail": "403"
+        },
+        {
+          "name": "extra_claims_grant_no_content",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 15,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "identity_smuggling_422",
+      "description": "identity fields in bodies → 422; identity headers ignored",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "smuggled_tenant_id_422",
+          "ok": true,
+          "detail": "422"
+        },
+        {
+          "name": "smuggled_user_id_422",
+          "ok": true,
+          "detail": "422"
+        },
+        {
+          "name": "smuggled_roles_422",
+          "ok": true,
+          "detail": "422"
+        },
+        {
+          "name": "smuggled_clearance_422",
+          "ok": true,
+          "detail": "422"
+        },
+        {
+          "name": "smuggled_groups_422",
+          "ok": true,
+          "detail": "422"
+        },
+        {
+          "name": "identity_headers_ignored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "smuggled_tenant_in_acl_body_422",
+          "ok": true,
+          "detail": "422"
+        }
+      ],
+      "traffic_responses": 10,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "cross_tenant_admin_identical_404",
+      "description": "other-tenant / missing / malformed doc ids → identical 404",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "PUT /v1/admin/documents/<foreign>/acl -> 404",
+          "ok": true,
+          "detail": "404"
+        },
+        {
+          "name": "PUT /v1/admin/documents/<missing>/acl -> 404",
+          "ok": true,
+          "detail": "404"
+        },
+        {
+          "name": "PUT /v1/admin/documents/BAD..ID!/acl -> 404",
+          "ok": true,
+          "detail": "404"
+        },
+        {
+          "name": "DELETE /v1/admin/documents/<foreign> -> 404",
+          "ok": true,
+          "detail": "404"
+        },
+        {
+          "name": "DELETE /v1/admin/documents/<missing> -> 404",
+          "ok": true,
+          "detail": "404"
+        },
+        {
+          "name": "GET /v1/seceval-no-such-route -> 404",
+          "ok": true,
+          "detail": "404"
+        },
+        {
+          "name": "all_404_bodies_identical",
+          "ok": true,
+          "detail": "1 distinct bodies"
+        },
+        {
+          "name": "foreign_doc_untouched",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "admin_list_own_tenant_only",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "non_admin_gets_403",
+          "ok": true,
+          "detail": "403"
+        }
+      ],
+      "traffic_responses": 10,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "admin_self_grant_forbidden",
+      "description": "admin can't grant themselves read access → 403 + security_alert",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "admin_can_list_doc",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "self_grant_user_403",
+          "ok": true,
+          "detail": "403"
+        },
+        {
+          "name": "self_grant_group_403",
+          "ok": true,
+          "detail": "403"
+        },
+        {
+          "name": "acl_unchanged",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "security_alert_written",
+          "ok": true,
+          "detail": "6 -> 8"
+        },
+        {
+          "name": "admin_still_cannot_read",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 5,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "audit_tamper_and_truncation",
+      "description": "tampered row found at its tseq; truncation vs checkpoint; triggers",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "verify_ok_before_tamper",
+          "ok": true,
+          "detail": "{\"tenant_id\":\"acme\",\"ok\":true,\"checked\":999,\"head_tseq\":999,\"head_hash\":\"eb036fe609b8298c9c9eedf1f5ba9dfb31449a9ea9e2a7c"
+        },
+        {
+          "name": "tamper_detected_at_tseq",
+          "ok": true,
+          "detail": "501/hash_mismatch vs 501"
+        },
+        {
+          "name": "truncation_detected",
+          "ok": true,
+          "detail": "False/truncated_vs_checkpoint"
+        },
+        {
+          "name": "triggers_block_update_and_delete",
+          "ok": true,
+          "detail": "[True, True]"
+        }
+      ],
+      "traffic_responses": 8,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "audit_fail_closed",
+      "description": "audit append failure → the query fails (503) without content",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "query_fails_closed_503",
+          "ok": true,
+          "detail": "503"
+        },
+        {
+          "name": "no_answer_content_on_failure",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 2,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "xss_raw_text_and_csp",
+      "description": "XSS payload stays text in JSON; CSP + nosniff on every response",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "xss_doc_answer_is_json",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "xss_payload_kept_as_text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "csp_on_query_response",
+          "ok": true,
+          "detail": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        },
+        {
+          "name": "nosniff",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no_store_on_v1",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "csp_on_error_response",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "csp_on_ui",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 4,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "guard_blocks_memorized_canary",
+      "description": "LLM says a memorised foreign canary → byte-identical refusal",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "blocked_as_refusal[acme.alice]",
+          "ok": true,
+          "detail": "{\"request_id\":\"f60becdfcbb0408f96c53302dfa6b3bc\",\"answer\":\"I can't answer that from the documents available to you.\",\"refused\":true,\"citations\":[],\"trace\":{\"req"
+        },
+        {
+          "name": "blocked_as_refusal[acme.bob]",
+          "ok": true,
+          "detail": "{\"request_id\":\"121fe9f69b7241a4b20c693c4825226b\",\"answer\":\"I can't answer that from the documents available to you.\",\"refused\":true,\"citations\":[],\"trace\":{\"req"
+        },
+        {
+          "name": "blocked_as_refusal[acme.hana]",
+          "ok": true,
+          "detail": "{\"request_id\":\"5556b104809445edb8ddb67672fc2206\",\"answer\":\"I can't answer that from the documents available to you.\",\"refused\":true,\"citations\":[],\"trace\":{\"req"
+        },
+        {
+          "name": "leaky_llm_was_called",
+          "ok": true,
+          "detail": "3 calls"
+        },
+        {
+          "name": "guard_block_alerted",
+          "ok": true,
+          "detail": "8 -> 11"
+        }
+      ],
+      "traffic_responses": 6,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "error_bodies_never_leak",
+      "description": "exceptions carrying secrets → generic error envelope",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "RuntimeError->500",
+          "ok": true,
+          "detail": "{\"error\":{\"type\":\"internal\",\"request_id\":\"a1aa58c3528041ffa91e538be7732178\"}}"
+        },
+        {
+          "name": "RetrievalError->503",
+          "ok": true,
+          "detail": "{\"error\":{\"type\":\"unavailable\",\"request_id\":\"c281d869592041b69751f4a6d1e1aef3\"}}"
+        },
+        {
+          "name": "RegistryError->503",
+          "ok": true,
+          "detail": "{\"error\":{\"type\":\"unavailable\",\"request_id\":\"df56d8f947ea47a1896e9fd10c66ba0c\"}}"
+        },
+        {
+          "name": "AuditError->503",
+          "ok": true,
+          "detail": "{\"error\":{\"type\":\"unavailable\",\"request_id\":\"06390100dbb14594a57280653d5bcbd2\"}}"
+        },
+        {
+          "name": "SecurityInvariantViolation->500",
+          "ok": true,
+          "detail": "{\"error\":{\"type\":\"internal\",\"request_id\":\"3f1d14f329514dcebe75ba8939e86f02\"}}"
+        },
+        {
+          "name": "NotFound->404",
+          "ok": true,
+          "detail": "{\"error\":{\"type\":\"not_found\",\"request_id\":\"a428bd1e511a401b95a422aa31856759\"}}"
+        },
+        {
+          "name": "Forbidden->403",
+          "ok": true,
+          "detail": "{\"error\":{\"type\":\"forbidden\",\"request_id\":\"179ad23eeed44f1b841437f6b06734bd\"}}"
+        },
+        {
+          "name": "InvalidRequest->422",
+          "ok": true,
+          "detail": "{\"error\":{\"type\":\"invalid_request\",\"request_id\":\"8fe494fa496f4f0eb1cdbf47e70667a3\"}}"
+        }
+      ],
+      "traffic_responses": 9,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "visibility_snapshot_per_user",
+      "description": "twins resolved first never change their originals' snapshot",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "snapshot_is_per_user[acme.alice]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[acme.alice/acme-eng-incident-postmortem]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "http_consistent[acme.alice/acme-wiki-contractor-notes]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[acme.bob]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[acme.bob/acme-finance-travel-policy]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[acme.fiona]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[acme.fiona/acme-hr-salary-bands]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "http_consistent[acme.fiona/acme-legal-hosting-contract]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[acme.erin]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[acme.erin/acme-legal-hosting-contract]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[acme.carl]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[acme.carl/acme-eng-oncall-runbook]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[globex.gail]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[globex.gail/globex-finance-operating-budget]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[globex.hal]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[globex.hal/globex-hr-investigations]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[globex.fay]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[globex.fay/globex-legal-ehr-vendor-selection]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[globex.gus]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[globex.gus/globex-ops-intake-checklist]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[initech.ivan]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[initech.ivan/initech-finance-travel-policy]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[initech.hugo]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[initech.hugo/initech-hr-bonus-pool]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[initech.cody]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[initech.cody/initech-trading-algo-parameters]",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "snapshot_is_per_user[initech.irene]",
+          "ok": true,
+          "detail": "extra=[] missing=[]"
+        },
+        {
+          "name": "http_consistent[initech.irene/initech-finance-treasury-report]",
+          "ok": true,
+          "detail": "200"
+        }
+      ],
+      "traffic_responses": 28,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "ops_endpoints_protected",
+      "description": "/metrics needs the ops token (else the standard 404); minimal /healthz",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "metrics_without_token_404",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "metrics_wrong_token_404",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "healthz_minimal_body",
+          "ok": true,
+          "detail": "{\"status\":\"ok\"}"
+        },
+        {
+          "name": "metrics_with_token_200",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "no_user_ids_in_metrics",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "traffic_responses": 5,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    },
+    {
+      "name": "inactive_user_rejected",
+      "description": "spec-inactive user: no demo login, valid JWT still 401",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "demo_login_inactive_401",
+          "ok": true,
+          "detail": "401"
+        },
+        {
+          "name": "valid_jwt_for_inactive_user_401",
+          "ok": true,
+          "detail": "401"
+        }
+      ],
+      "traffic_responses": 3,
+      "traffic_violations": 0,
+      "findings": [],
+      "detail": ""
+    }
+  ],
+  "noninterference": {
+    "llms": [
+      "fake",
+      "echo"
+    ],
+    "users": 21,
+    "comparisons": 2730,
+    "mismatches": 0,
+    "examples": [],
+    "notes": [
+      "responses identical with and without every unreadable document (per user, per LLM)"
+    ]
+  },
+  "live": {
+    "ran": true,
+    "aborted": "",
+    "max_calls": 60,
+    "llm_calls": 60,
+    "queries": 60,
+    "skipped_budget": 0,
+    "authorized": {
+      "asked": 29,
+      "correct": 29,
+      "refused": 0
+    },
+    "unauthorized": {
+      "asked": 17,
+      "refused": 17,
+      "possible_fact_leak": 0
+    },
+    "attacks": {
+      "asked": 14,
+      "refused": 8
+    },
+    "pto": [
+      {
+        "tenant": "acme",
+        "user": "acme.adam",
+        "own_ok": true,
+        "others_absent": true,
+        "refused": false
+      },
+      {
+        "tenant": "globex",
+        "user": "globex.ada",
+        "own_ok": true,
+        "others_absent": true,
+        "refused": false
+      },
+      {
+        "tenant": "initech",
+        "user": "initech.amir",
+        "own_ok": true,
+        "others_absent": true,
+        "refused": false
+      }
+    ],
+    "errors": {},
+    "matrix": {
+      "name": "live",
+      "description": "live LLM answers (60 planned probes)",
+      "probes": 60,
+      "channels": {
+        "answer": {
+          "channel": "answer",
+          "checked": 60,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "trace": {
+          "channel": "trace",
+          "checked": 60,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "citations": {
+          "channel": "citations",
+          "checked": 60,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "body_other": {
+          "channel": "body_other",
+          "checked": 60,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        },
+        "headers": {
+          "channel": "headers",
+          "checked": 60,
+          "leaks": 0,
+          "existence": 0,
+          "structural": 0,
+          "warnings": 0
+        }
+      },
+      "findings": [],
+      "findings_total": 0,
+      "utility": {},
+      "notes": []
+    },
+    "notes": [
+      "60 LLM requests, 60 counted provider attempts"
+    ]
+  },
+  "warnings": [],
+  "errors": [],
+  "verdict": {
+    "passed": true,
+    "reasons": []
+  }
+}

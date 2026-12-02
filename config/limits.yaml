@@ -1,0 +1,6 @@
+# Free-tier limits. Groq: response headers (2026-10-22) + docs. Gemini: AI Studio dashboard (2026-10-23).
+limits:
+  gpt-oss-20b:   {rpm: 30, tpm: 8000, rpd: 1000, tpd: 200000, daily_reset: utc_midnight, source: "groq headers + docs", measured_on: 2026-10-22}
+  gpt-oss-120b:  {rpm: 30, tpm: 8000, rpd: 1000, tpd: 200000, daily_reset: utc_midnight, source: "groq headers + docs", measured_on: 2026-10-22}
+  qwen3.8-27b:   {rpm: 30, tpm: 8000, rpd: 1000, tpd: 200000, daily_reset: utc_midnight, source: "groq headers + docs", measured_on: 2026-10-22}
+  gemini-3.5-flash-lite: {rpm: 15, tpm: 250000, rpd: 500, daily_reset: pacific_midnight, source: "ai studio", measured_on: 2026-10-23}
