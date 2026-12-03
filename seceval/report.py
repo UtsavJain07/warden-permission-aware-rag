@@ -307,6 +307,11 @@ class Report(BaseModel):
         except ValueError:
             return None
 
+    def live_run_date(self) -> str:
+        """Date (YYYY-MM-DD) of the run that produced the live section, for carried-over labels."""
+        at = (self.meta.get("live_run") or {}).get("generated_at") or ""
+        return str(at)[:10] or "an earlier run"
+
     def headline_lines(self) -> list[str]:
         out: list[str] = []
         e2e = self.matrices.get("e2e_http")
@@ -520,6 +525,12 @@ def render_markdown(r: Report) -> str:
     lv = r.live
     if lv is not None:
         L += ["## Live LLM subset", ""]
+        if r.meta.get("live_carried_over"):
+            L += [
+                f"Carried over from the live run of {r.live_run_date()}. This run made no LLM calls; the numbers "
+                "below are from that run.",
+                "",
+            ]
         if not lv.ran:
             L.append(f"Not run. {lv.aborted}")
         else:

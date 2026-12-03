@@ -321,8 +321,10 @@ def _merge_previous(report: Report, settings: Settings, mode: Mode) -> Report:
             **prev.meta,
             "live_run": {k: report.meta.get(k) for k in ("generated_at", "run_id", "elapsed_s")},
         }
+        merged.meta.pop("live_carried_over", None)  # this run's live section is fresh
         return merged
     if prev.live is not None and report.live is None:
         report.live = prev.live
         report.meta["live_run"] = prev.meta.get("live_run", {"generated_at": prev.meta.get("generated_at")})
+        report.meta["live_carried_over"] = True  # no LLM calls in this run; console and report say so
     return report

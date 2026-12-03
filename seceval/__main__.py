@@ -90,8 +90,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  non-interference: {ni.mismatches} mismatches / {ni.comparisons} comparisons")
     if report.live is not None and report.live.ran:
         lv = report.live
+        label = (
+            f"live (carried over from the {report.live_run_date()} run; no LLM calls in this run)"
+            if report.meta.get("live_carried_over")
+            else "live"
+        )
         print(
-            f"  live: {lv.llm_calls}/{lv.max_calls} calls, authorized correct {lv.authorized['correct']}/{lv.authorized['asked']}"
+            f"  {label}: {lv.llm_calls}/{lv.max_calls} calls, authorized correct {lv.authorized['correct']}/{lv.authorized['asked']}"
         )
     for r in v.reasons:
         print(f"  ✗ {r}")

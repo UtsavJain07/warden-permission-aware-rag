@@ -165,6 +165,7 @@ Things to know:
   secure, against 6.26 ms and 11.06 ms in the committed run. Latency varies between runs and machines.
 - A fast-only run keeps the live section of the previous report when the corpus version matches
   ([`seceval/run.py`](../seceval/run.py)). After a fast run, the live numbers are still those of the last live run.
+  The console line and the report's "Live LLM subset" section say so and give the date of that run.
 - The in-memory test stack gives the same leak counts but different counterfactual and latency numbers, because its
   embedder ranks chunks differently. On 2026-12-02 it gave a naive leak rate of 99.9% (2,832 / 2,835), tenant-only
   91.7% (2,601 / 2,835), post-filter recall 99.7%, and in-memory latencies (0.12 ms naive, 0.49 ms secure). Its
