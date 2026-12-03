@@ -2,6 +2,20 @@
 name = "warden"
 version = "0.1.0"
 description = "Permission-aware multi-tenant RAG: authorization compiled into retrieval, visibility-scoped caching, hash-chained audit"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Utsav Jain" }]
+keywords = [
+    "rag",
+    "retrieval-augmented-generation",
+    "access-control",
+    "authorization",
+    "multi-tenant",
+    "qdrant",
+    "fastapi",
+    "llm-security",
+    "audit-log",
+]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "openai>=1.60",
@@ -21,6 +35,9 @@ dependencies = [
     "numpy>=1.26",
     "python-dotenv>=1.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/UtsavJain07/warden-permission-aware-rag"
 
 [dependency-groups]
 dev = [
