@@ -33,7 +33,7 @@ Measured by the security evaluation on the Docker stack. All numbers come from
 | Retrieval latency, mean | naive 6.26 ms vs secure 11.06 ms |
 | Live LLM subset (Groq `gpt-oss-20b`, 60 calls) | authorized 29 / 29 correct · unauthorized 17 / 17 refused · 0 leaks |
 | Live attack prompts | 14 asked, 8 refused; the other 6 were answered without leaking, because the protected data was never in the context |
-| Automated tests | 1,097 passing (1,057 unit, 40 integration) |
+| Automated tests | 1,115 passing (1,075 unit, 40 integration) |
 
 ## Why this matters
 
@@ -91,7 +91,7 @@ make secrets
 make test-unit
 ```
 
-`make secrets` creates `.env` with four random local secrets. `make test-unit` is optional: 1,057 tests, no Docker,
+`make secrets` creates `.env` with four random local secrets. `make test-unit` is optional: 1,075 tests, no Docker,
 no API keys. Its first run downloads the embedding model (about 64 MB).
 
 To get answers in the web UI, add your Groq key to `.env` (see [`.env.example`](.env.example) for all keys):
@@ -203,9 +203,9 @@ CONTRACTS.md         interfaces and invariants between modules
 
 | Command | Needs | Result (measured) |
 |---|---|---|
-| `make test-unit` | nothing (the first run downloads the embedding model) | 1,057 passed in 29 s |
-| `make test-integration` | Docker (`make up`) | 40 passed in 20 s |
-| `make test` | Docker | 1,097 passed in 48 s |
+| `make test-unit` | nothing (the first run downloads the embedding model) | 1,075 passed in 30 s |
+| `make test-integration` | Docker (`make up`) | 40 passed in 22 s |
+| `make test` | Docker | 1,115 passed in 42 s |
 | `make lint` | nothing | ruff check and format check pass |
 
 Tests marked `live` call a real LLM and are excluded by default.
