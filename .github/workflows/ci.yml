@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.12.9"
+          python-version: "3.12"
+          enable-cache: true
+
+      # fastembed model and tiktoken encoding (see src/warden/__init__.py). One key per job, because jobs need
+      # different files and the first job to save a key would otherwise decide its contents.
+      - name: Cache model downloads
+        uses: actions/cache@v6
+        with:
+          path: .cache
+          key: models-${{ github.job }}-${{ runner.os }}-${{ hashFiles('config/settings.yaml', 'uv.lock') }}
+
+      - run: uv sync --frozen
+      - run: make lint
+      - run: make test-unit
+
+  integration:
+    name: Integration tests (Qdrant, Redis)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Same images and host ports as docker-compose.yml.
+      qdrant:
+        image: qdrant/qdrant:v1.20.0
+        ports:
+          - 6343:6333
+      redis:
+        image: redis:8.10.2
+        ports:
+          - 6389:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.12.9"
+          python-version: "3.12"
+          enable-cache: true
+
+      # fastembed model and tiktoken encoding (see src/warden/__init__.py). One key per job, because jobs need
+      # different files and the first job to save a key would otherwise decide its contents.
+      - name: Cache model downloads
+        uses: actions/cache@v6
+        with:
+          path: .cache
+          key: models-${{ github.job }}-${{ runner.os }}-${{ hashFiles('config/settings.yaml', 'uv.lock') }}
+
+      - run: uv sync --frozen
+
+      # The tests skip themselves when the services are down, so fail here instead.
+      - name: Wait for Qdrant and Redis
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:6343/readyz > /dev/null && (exec 3<>/dev/tcp/127.0.0.1/6389) 2> /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Qdrant or Redis did not become ready" >&2
+          exit 1
+
+      - run: make test-integration
+
+  security:
+    name: Security regression (seceval, no API keys)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.12.9"
+          python-version: "3.12"
+          enable-cache: true
+
+      # fastembed model and tiktoken encoding (see src/warden/__init__.py). One key per job, because jobs need
+      # different files and the first job to save a key would otherwise decide its contents.
+      - name: Cache model downloads
+        uses: actions/cache@v6
+        with:
+          path: .cache
+          key: models-${{ github.job }}-${{ runner.os }}-${{ hashFiles('config/settings.yaml', 'uv.lock') }}
+
+      - run: uv sync --frozen
+
+      # Random local secrets for this run only. The command prints key names, never values.
+      - run: make secrets
+
+      # Fast sections on the in-memory stack: real authorization, generation and API, a worst-case echo
+      # model, no LLM calls. Exit code 1 (FAIL) fails the build: a leak on any channel, a missed mutant, a
+      # failed scenario, a non-interference mismatch, or a run that proves nothing (seceval/report.py).
+      # The "live" line in the output is carried over from the committed report; this job makes no live calls.
+      - run: make seceval
+
+      - name: Upload the security report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-report
+          path: results/security_report.*

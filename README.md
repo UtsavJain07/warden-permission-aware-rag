@@ -1,5 +1,6 @@
 # Warden: permission-aware multi-tenant RAG
 
+[![CI](https://github.com/UtsavJain07/warden-permission-aware-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/UtsavJain07/warden-permission-aware-rag/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -84,9 +85,12 @@ Prerequisites:
 git clone https://github.com/UtsavJain07/warden-permission-aware-rag.git
 cd warden-permission-aware-rag
 uv sync
-make secrets       # creates .env with four random local secrets
-make test-unit     # optional: 1,057 tests, no Docker, no API keys
+make secrets
+make test-unit
 ```
+
+`make secrets` creates `.env` with four random local secrets. `make test-unit` is optional: 1,057 tests, no Docker,
+no API keys. Its first run downloads the embedding model (about 64 MB).
 
 To get answers in the web UI, add your Groq key to `.env` (see [`.env.example`](.env.example) for all keys):
 
@@ -97,10 +101,14 @@ echo 'GROQ_API_KEY=your-key-here' >> .env
 Then start the stack:
 
 ```bash
-make up            # Qdrant on localhost:6343, Redis on localhost:6389
-make ingest        # downloads the embedding model on first run, then indexes the 42 demo documents
-make serve         # http://127.0.0.1:8100
+make up
+make ingest
+make serve
 ```
+
+- `make up` starts Qdrant on localhost:6343 and Redis on localhost:6389.
+- `make ingest` indexes the 42 demo documents. It downloads the embedding model first if no earlier command did.
+- `make serve` runs the API and the web UI on <http://127.0.0.1:8100>.
 
 Open <http://127.0.0.1:8100>. Without a Groq key, the UI loads and logins work, but every question fails with an
 "internal" error (HTTP 500). Add the key and restart `make serve`. Stop the server with Ctrl+C and the stack with
@@ -109,12 +117,14 @@ Open <http://127.0.0.1:8100>. Without a Groq key, the UI loads and logins work, 
 ## Reproduce the security report
 
 ```bash
-make seceval                                     # no Docker, no API keys, about 80 s
-uv run python -m seceval --fast --stack local    # Docker stack (after make up and make ingest), no API keys
+make seceval
+uv run python -m seceval --fast --stack local
 ```
 
-- The first command runs the full fast evaluation on an in-memory stack with real authorization and generation.
-- The second runs the same evaluation on Qdrant, Redis and SQLite, as in the committed report.
+- The first command runs the full fast evaluation on an in-memory stack with real authorization and generation. It
+  needs no Docker and no API keys, and takes about 80 s. [CI](.github/workflows/ci.yml) runs it on every push.
+- The second runs the same evaluation on Qdrant, Redis and SQLite, as in the committed report. Run `make up` and
+  `make ingest` first. It needs no API keys.
 - `--live` and `--all` also call the LLM (up to 60 calls) and need `GROQ_API_KEY`.
 - Every run overwrites `results/security_report.{md,json}`.
 
@@ -185,12 +195,16 @@ CONTRACTS.md         interfaces and invariants between modules
 
 | Command | Needs | Result (measured) |
 |---|---|---|
-| `make test-unit` | nothing | 1,057 passed in 29 s |
+| `make test-unit` | nothing (the first run downloads the embedding model) | 1,057 passed in 29 s |
 | `make test-integration` | Docker (`make up`) | 40 passed in 20 s |
 | `make test` | Docker | 1,097 passed in 48 s |
 | `make lint` | nothing | ruff check and format check pass |
 
 Tests marked `live` call a real LLM and are excluded by default.
+
+[CI](.github/workflows/ci.yml) runs on every push and pull request, with no API keys. It runs lint and the unit
+tests, the integration tests against Qdrant and Redis service containers, and `make seceval`, which fails the build
+on any leak.
 
 ## Limitations
 
