@@ -21,7 +21,7 @@ TENANTS = ("acme", "globex", "initech")
 
 @pytest.fixture(scope="session")
 def fastembed() -> Iterator[FastEmbedEmbedder]:
-    """One real embedder (local ONNX model from .cache/fastembed) for the whole session."""
+    """One real embedder for the whole session (ONNX model in .cache/fastembed, downloaded if missing)."""
     emb = FastEmbedEmbedder(load_settings("test", config_dir=ROOT / "config"))
     yield emb
     emb.close()

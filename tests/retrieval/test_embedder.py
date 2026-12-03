@@ -1,4 +1,5 @@
-"""FastEmbedEmbedder with the real cached ONNX model (local, no network, no docker)."""
+"""FastEmbedEmbedder with the real ONNX model, run locally (no Docker). If .cache/fastembed doesn't have the model
+yet, the first test downloads it (about 64 MB)."""
 
 from __future__ import annotations
 
