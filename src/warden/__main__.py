@@ -32,16 +32,36 @@ from warden.core.models import PLATFORM_TENANT, AuditEvent, now_us
 SECRET_KEYS = ("WD_JWT_SECRET", "WD_AUDIT_KEY", "WD_FP_KEY", "WD_OPS_TOKEN")
 
 
+def _env_key(line: str) -> str | None:
+    if "=" not in line or line.lstrip().startswith("#"):
+        return None
+    return line.split("=", 1)[0].strip().removeprefix("export ").strip()
+
+
+def _is_empty_value(line: str) -> bool:
+    return line.split("=", 1)[1].strip() in ("", '""', "''")
+
+
 def cmd_secrets(_: Settings | None) -> int:
+    """Create .env if needed and give every WD_* secret a random value. Missing keys are appended; empty ones
+    (`KEY=`, as in a copied .env.example) are filled in place. A value that is already set is never changed, and
+    values are never printed."""
     env = Path(".env")
-    text = env.read_text() if env.exists() else ""
-    if text and not text.endswith("\n"):
-        text += "\n"
-    present = {ln.split("=", 1)[0] for ln in text.splitlines() if "=" in ln and not ln.startswith("#")}
-    added = [k for k in SECRET_KEYS if k not in present]
-    for k in added:
-        text += f"{k}={pysecrets.token_urlsafe(48)}\n"
-    env.write_text(text)
+    lines = env.read_text().splitlines() if env.exists() else []
+    last: dict[str, int] = {}  # dotenv uses the last occurrence of a key
+    for i, ln in enumerate(lines):
+        key = _env_key(ln)
+        if key in SECRET_KEYS:
+            last[key] = i
+    added: list[str] = []
+    for k in SECRET_KEYS:
+        if k not in last:
+            lines.append(f"{k}={pysecrets.token_urlsafe(48)}")
+            added.append(k)
+        elif _is_empty_value(lines[last[k]]):
+            lines[last[k]] = f"{k}={pysecrets.token_urlsafe(48)}"
+            added.append(k)
+    env.write_text("".join(f"{ln}\n" for ln in lines))
     env.chmod(0o600)
     print(f"secrets added: {added or 'none (all present)'}")
     return 0
