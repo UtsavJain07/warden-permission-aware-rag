@@ -57,15 +57,18 @@ def main(argv: list[str] | None = None) -> int:
     from seceval.run import EvalConfig, run_all
     from seceval.system import SecevalSetupError
     from warden.core.config import load_settings
+    from warden.core.errors import ConfigError
 
-    settings = load_settings(args.profile or os.environ.get("WD_PROFILE", "local"))
-    _setup_logging(settings, verbose=args.verbose)
     cfg = EvalConfig.quick() if args.quick else EvalConfig()
     cfg.stack = args.stack
     cfg.live_max_calls = args.live_max_calls
     try:
+        # ConfigError (missing WD_* secret, unknown profile) is a setup problem too. Its messages name settings
+        # or files, never a secret value.
+        settings = load_settings(args.profile or os.environ.get("WD_PROFILE", "local"))
+        _setup_logging(settings, verbose=args.verbose)
         report = run_all(settings, mode=args.mode or "fast", spec_path=args.spec, config=cfg)
-    except SecevalSetupError as e:
+    except (SecevalSetupError, ConfigError) as e:
         print(f"seceval: setup error: {e}", file=sys.stderr)
         return 2
     v = report.verdict
