@@ -1,4 +1,4 @@
-"""Payload builders + captured provider samples (live TokenWise calls, 2026-10-23) + fakes for the LLM tests."""
+"""Payload builders + captured provider samples (live calls, 2026-10-23) + fakes for the LLM tests."""
 
 from __future__ import annotations
 
@@ -208,7 +208,7 @@ def request_json(call: Any) -> dict[str, Any]:
     return json.loads(call.request.content)
 
 
-# --------------------------------------------------------------------------- fakes (ported from TokenWise testing)
+# --------------------------------------------------------------------------- fakes
 class FakeLLMClient:
     """Answers with `answer_fn(req)`. `fail_plan` is a list of exceptions raised (in order) before successful
     answers resume. Records every request. Stream = one delta per word, then the final chunk."""

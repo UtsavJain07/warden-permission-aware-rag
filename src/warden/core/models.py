@@ -449,7 +449,7 @@ class RetrievalResult(BaseModel):
     recheck_ms: int = 0
 
 
-# --------------------------------------------------------------------------- LLM (ported from TokenWise)
+# --------------------------------------------------------------------------- LLM
 class ChatMessage(BaseModel):
     model_config = ConfigDict(frozen=True)
 

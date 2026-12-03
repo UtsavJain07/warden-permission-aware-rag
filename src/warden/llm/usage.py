@@ -1,4 +1,4 @@
-"""Provider usage payloads → core `Usage` (completion_tokens INCLUDES reasoning). Ported from TokenWise."""
+"""Provider usage payloads → core `Usage` (completion_tokens INCLUDES reasoning)."""
 
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 """Token estimation (tiktoken o200k_base) used for limiter reservations before a request is sent.
 
-Ported from TokenWise; Warden has no router tiers / p90 output reservation, so the output reservation is always
-`max_tokens` (Groq's admission check uses prompt + max_tokens; unused tokens are refunded on commit).
+The output reservation is always `max_tokens` (Groq's admission check uses prompt + max_tokens; unused tokens
+are refunded on commit).
 """
 
 from __future__ import annotations

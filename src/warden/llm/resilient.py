@@ -1,4 +1,4 @@
-"""ResilientLLMClient: limiter + retries + failover around a provider-level LLMClient (ported from TokenWise).
+"""ResilientLLMClient: limiter + retries + failover around a provider-level LLMClient.
 
 Per model in ``[req.model] + failover.chains[req.model]``:
   rewrite request → estimate/reserve tokens → limiter.acquire → inner call (with retries) → commit usage →

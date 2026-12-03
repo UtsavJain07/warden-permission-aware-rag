@@ -24,7 +24,7 @@ from warden.core.errors import ConfigError
 Effort = Literal["low", "medium", "high"]
 
 
-# --------------------------------------------------------------------------- LLM (ported from TokenWise)
+# --------------------------------------------------------------------------- LLM
 class ProviderCfg(BaseModel):
     name: str
     kind: Literal["openai_compat"] = "openai_compat"

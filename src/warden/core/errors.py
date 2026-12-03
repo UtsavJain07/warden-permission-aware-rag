@@ -81,7 +81,7 @@ class ParseError(WardenError):
         self.raw = raw
 
 
-# --------------------------------------------------------------------------- LLM (ported from TokenWise)
+# --------------------------------------------------------------------------- LLM
 class LLMError(WardenError):
     def __init__(self, msg: str, *, model: str, status_code: int | None = None):
         super().__init__(msg)

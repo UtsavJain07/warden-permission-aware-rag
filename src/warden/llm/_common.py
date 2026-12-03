@@ -1,4 +1,4 @@
-"""Helpers shared by the provider clients (ported from TokenWise's `tokenwise.llm._common`)."""
+"""Helpers shared by the provider clients."""
 
 from __future__ import annotations
 

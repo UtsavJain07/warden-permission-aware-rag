@@ -1,4 +1,4 @@
-"""LLM layer (ported from TokenWise): provider clients, rate limiting, retries, failover, token estimation.
+"""LLM layer: provider clients, rate limiting, retries, failover, token estimation.
 
 Use `build_llm_stack(settings, clock=None, metrics=None)` → an `LLMClient` (`ResilientLLMClient`).
 """
