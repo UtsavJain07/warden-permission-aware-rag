@@ -41,6 +41,10 @@ CASES = [
     (AllModelsFailed(LEAK, model="gpt-oss-20b"), 503, "unavailable"),
     (ProviderUnavailable(LEAK, model="gpt-oss-20b"), 503, "unavailable"),
     (ProviderBadRequest(LEAK, model="gpt-oss-20b"), 500, "internal"),
+    (ProviderBadRequest(LEAK, model="gpt-oss-20b", status_code=400), 500, "internal"),
+    # The provider rejected the API key (missing or wrong): server-side setup, so 503 rather than 500.
+    (ProviderBadRequest(LEAK, model="gpt-oss-20b", status_code=401), 503, "unavailable"),
+    (ProviderBadRequest(LEAK, model="gpt-oss-20b", status_code=403), 503, "unavailable"),
     (SecurityInvariantViolation(LEAK, kind="canary_leak"), 500, "internal"),
     (ConfigError(LEAK), 500, "internal"),
     (RuntimeError(LEAK), 500, "internal"),

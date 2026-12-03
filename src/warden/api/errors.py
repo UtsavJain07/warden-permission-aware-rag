@@ -26,6 +26,7 @@ from warden.core.errors import (
     Forbidden,
     InvalidRequest,
     NotFound,
+    ProviderBadRequest,
     ProviderUnavailable,
     QuotaExhausted,
     RateLimited,
@@ -111,6 +112,9 @@ def classify(exc: BaseException) -> tuple[int, str, dict[str, str]]:
     if isinstance(exc, RegistryError):
         if "version_conflict" in str(exc):
             return 409, "conflict", {}
+        return 503, "unavailable", {}
+    if isinstance(exc, ProviderBadRequest) and exc.status_code in (401, 403):
+        # The LLM provider rejected Warden's API key (missing, wrong or revoked): a server-side setup problem.
         return 503, "unavailable", {}
     if isinstance(exc, _UNAVAILABLE):
         ra = _retry_after_seconds(exc)

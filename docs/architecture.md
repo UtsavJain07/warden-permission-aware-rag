@@ -156,6 +156,7 @@ Warden fails closed:
 | Registry unreachable during the recheck | Every hit is dropped; the user gets a refusal |
 | Audit append fails | The query returns 503; no answer leaves without an audit record |
 | Cache unreachable | Treated as a miss; nothing is written |
+| LLM provider down, rate limited, or its API key missing or rejected | The query returns 503 `unavailable` |
 | Outbox sync fails | The registry recheck enforces the new ACL until a later run or `make reconcile` |
 | Malformed or inactive principal | The filter compiler refuses to build a filter |
 

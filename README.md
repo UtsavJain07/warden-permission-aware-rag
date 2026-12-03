@@ -112,9 +112,9 @@ make serve
 - `make ingest` indexes the 42 demo documents. It downloads the embedding model first if no earlier command did.
 - `make serve` runs the API and the web UI on <http://127.0.0.1:8100>.
 
-Open <http://127.0.0.1:8100>. Without a Groq key, the UI loads and logins work, but every question fails with an
-"internal" error (HTTP 500). Add the key and restart `make serve`. Stop the server with Ctrl+C and the stack with
-`make down`.
+Open <http://127.0.0.1:8100>. Without a Groq key, `make serve` prints a warning, the UI loads and logins work, but
+every question fails with an "unavailable" error (HTTP 503). Add the key and restart `make serve`. Stop the server
+with Ctrl+C and the stack with `make down`.
 
 ## Reproduce the security report
 

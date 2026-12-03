@@ -115,11 +115,27 @@ async def cmd_ingest(s: Settings) -> int:
     return 0
 
 
+def answer_key_warning(s: Settings) -> str | None:
+    """Startup warning when the answer model's provider has no API key (every question would return 503)."""
+    alias = s.generation.answer_model
+    if s.api_key_for(alias):
+        return None
+    env = s.provider_for(alias).api_key_env
+    return (
+        f"warning: {env} is not set. The web UI and logins work, but every question returns HTTP 503 "
+        f"until you add {env} to .env and restart."
+    )
+
+
 def cmd_serve(s: Settings) -> int:
     import uvicorn
 
     from warden.api.app import create_app
     from warden.container import build_container
+
+    warning = answer_key_warning(s)
+    if warning:
+        print(warning, file=sys.stderr)
 
     async def factory():
         return create_app(await build_container(s))
